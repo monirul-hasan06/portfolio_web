@@ -37,6 +37,8 @@ npm run check:all      # all of the above
 
 Share a project detail dialog: `/?project=blink-chat` (replace with any project `id` from `app.js`).
 
+Share a journey photo lightbox: `/?photo=rangpur` (`museum`, `campus`).
+
 ## Maintenance before deploy
 
 1. Update project cards in `assets/js/app.js` (live URLs, copy, featured flags).

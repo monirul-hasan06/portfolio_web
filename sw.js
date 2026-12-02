@@ -1,4 +1,4 @@
-const CACHE = 'monirul-portfolio-v9-offline-navigation';
+const CACHE = 'monirul-portfolio-v10-offline-navigation';
 const CORE = [
   '/',
   '/index.html',

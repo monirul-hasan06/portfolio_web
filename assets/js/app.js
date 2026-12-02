@@ -307,6 +307,37 @@ const projects = [
   }
 ];
 
+const galleryPhotos = [
+  {
+    id: 'rangpur',
+    src: 'assets/images/gallery-rangpur.webp',
+    width: 1152,
+    height: 1536,
+    eyebrow: 'Rangpur',
+    title: 'Railway Station',
+    alt: 'Monirul Hasan Mithu at Rangpur Railway Station',
+    tall: true
+  },
+  {
+    id: 'museum',
+    src: 'assets/images/gallery-museum.webp',
+    width: 1200,
+    height: 1144,
+    eyebrow: 'Parbatipur, Dinajpur',
+    title: 'CPSC, BUSMS',
+    alt: 'Monirul Hasan Mithu at CPSC, BUSMS in Parbatipur, Dinajpur'
+  },
+  {
+    id: 'campus',
+    src: 'assets/images/gallery-campus.webp',
+    width: 1600,
+    height: 869,
+    eyebrow: 'Rangpur Medical College',
+    title: 'With Starry Night Painting',
+    alt: 'Monirul Hasan Mithu in front of a large painted mural'
+  }
+];
+
 const root = document.documentElement;
 const header = document.getElementById('site-header');
 const themeButton = document.querySelector('.theme-toggle');
@@ -319,8 +350,20 @@ const searchInput = document.getElementById('project-search');
 const filterButtons = [...document.querySelectorAll('.filter-button')];
 const projectDialog = document.getElementById('project-dialog');
 const dialogContent = document.getElementById('dialog-content');
-const dialogClose = document.querySelector('.dialog-close');
+const dialogClose = projectDialog?.querySelector('.dialog-close');
+const galleryGrid = document.getElementById('gallery-grid');
+const photoDialog = document.getElementById('photo-dialog');
+const photoDialogClose = photoDialog?.querySelector('.photo-dialog-close');
+const photoDialogPrev = document.getElementById('photo-dialog-prev');
+const photoDialogNext = document.getElementById('photo-dialog-next');
+const photoDialogImage = document.getElementById('photo-dialog-image');
+const photoDialogEyebrow = document.getElementById('photo-dialog-eyebrow');
+const photoDialogTitle = document.getElementById('photo-dialog-title');
+const photoDialogDownload = document.getElementById('photo-dialog-download');
 const backToTop = document.querySelector('.back-to-top');
+
+let currentGalleryIndex = 0;
+let galleryLastTrigger = null;
 
 let activeFilter = 'all';
 let expanded = false;
@@ -412,6 +455,125 @@ function motionEnabled() {
   return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+function animateDialogOpen(dialog) {
+  if (!dialog) return;
+  dialog.classList.remove('dialog-animating-out');
+  if (motionEnabled()) {
+    dialog.classList.remove('dialog-animating-in');
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => dialog.classList.add('dialog-animating-in'));
+    });
+  } else {
+    dialog.classList.add('dialog-animating-in');
+  }
+}
+
+function closeAnimatedDialog(dialog, finishClose, timerState) {
+  if (!dialog?.open) return;
+  if (!motionEnabled() || !dialog.classList.contains('dialog-animating-in')) {
+    finishClose();
+    return;
+  }
+  dialog.classList.remove('dialog-animating-in');
+  dialog.classList.add('dialog-animating-out');
+  const onTransitionEnd = (event) => {
+    if (event.target !== dialog) return;
+    dialog.removeEventListener('transitionend', onTransitionEnd);
+    finishClose();
+  };
+  dialog.addEventListener('transitionend', onTransitionEnd);
+  window.clearTimeout(timerState.id);
+  timerState.id = window.setTimeout(finishClose, 320);
+}
+
+function galleryCardMarkup(photo) {
+  return `
+    <figure class="gallery-card${photo.tall ? ' gallery-tall' : ''} reveal">
+      <button type="button" class="gallery-open" data-gallery="${photo.id}" aria-label="View photo: ${photo.alt}">
+        <img src="${photo.src}" alt="${photo.alt}" loading="lazy" width="${photo.width}" height="${photo.height}">
+        <span class="gallery-open-hint" aria-hidden="true">View photo</span>
+      </button>
+      <figcaption><span>${photo.eyebrow}</span>${photo.title}</figcaption>
+    </figure>`;
+}
+
+function renderGallery() {
+  if (!galleryGrid) return;
+  galleryGrid.innerHTML = galleryPhotos.map(galleryCardMarkup).join('');
+}
+
+function setGalleryDialogContent(photo) {
+  if (!photo || !photoDialogImage) return;
+  photoDialogImage.src = photo.src;
+  photoDialogImage.alt = photo.alt;
+  photoDialogImage.width = photo.width;
+  photoDialogImage.height = photo.height;
+  if (photoDialogEyebrow) photoDialogEyebrow.textContent = photo.eyebrow;
+  if (photoDialogTitle) photoDialogTitle.textContent = photo.title;
+  if (photoDialogDownload) {
+    photoDialogDownload.href = photo.src;
+    photoDialogDownload.setAttribute('download', `${photo.id}.webp`);
+  }
+}
+
+function openGallery(id, options = {}) {
+  const photo = galleryPhotos.find((item) => item.id === id);
+  if (!photo || !photoDialog) return;
+  currentGalleryIndex = galleryPhotos.indexOf(photo);
+  if (options.focusTrigger) galleryLastTrigger = options.focusTrigger;
+  if (projectDialog?.open) finishDialogClose();
+  setGalleryDialogContent(photo);
+  const shareUrl = new URL(window.location.href);
+  if (options.pushUrl !== false) {
+    shareUrl.searchParams.delete('project');
+    shareUrl.searchParams.set('photo', id);
+    window.history.replaceState(null, '', shareUrl);
+  }
+  if (!photoDialog.open) {
+    if (typeof photoDialog.showModal === 'function') {
+      photoDialog.showModal();
+    } else if (window.dialogPolyfill) {
+      window.dialogPolyfill.registerDialog(photoDialog);
+      photoDialog.showModal();
+    }
+    document.body.style.overflow = 'hidden';
+    animateDialogOpen(photoDialog);
+    requestAnimationFrame(() => photoDialogClose?.focus());
+  }
+}
+
+function navigateGallery(delta) {
+  if (!photoDialog?.open || !galleryPhotos.length) return;
+  const nextIndex = (currentGalleryIndex + delta + galleryPhotos.length) % galleryPhotos.length;
+  openGallery(galleryPhotos[nextIndex].id, { pushUrl: true, focusTrigger: galleryLastTrigger });
+}
+
+let photoDialogCloseTimer = { id: 0 };
+
+function finishPhotoDialogClose() {
+  window.clearTimeout(photoDialogCloseTimer.id);
+  photoDialogCloseTimer.id = 0;
+  if (!photoDialog?.open) {
+    photoDialog?.classList.remove('dialog-animating-in', 'dialog-animating-out');
+    return;
+  }
+  photoDialog.close();
+  document.body.style.overflow = '';
+  photoDialog.classList.remove('dialog-animating-in', 'dialog-animating-out');
+  const shareUrl = new URL(window.location.href);
+  if (shareUrl.searchParams.has('photo')) {
+    shareUrl.searchParams.delete('photo');
+    window.history.replaceState(null, '', `${shareUrl.pathname}${shareUrl.search}${shareUrl.hash}`);
+  }
+  if (galleryLastTrigger instanceof HTMLElement) {
+    galleryLastTrigger.focus();
+  }
+}
+
+function closePhotoDialog() {
+  closeAnimatedDialog(photoDialog, finishPhotoDialogClose, photoDialogCloseTimer);
+}
+
 function projectCard(project, index) {
   const liveLink = project.live
     ? `<a href="${project.live}" target="_blank" rel="noopener noreferrer" aria-label="Open ${project.title} live site">Live <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M10 14 19 5M19 14v5H5V5h5"/></svg></a>`
@@ -485,6 +647,7 @@ showAllButton.addEventListener('click', () => {
 function openProject(id) {
   const project = projects.find((item) => item.id === id);
   if (!project) return;
+  if (photoDialog?.open) finishPhotoDialogClose();
   const liveButton = project.live ? `<a class="button button-primary" href="${project.live}" target="_blank" rel="noopener noreferrer">Open live site</a>` : '';
   dialogContent.innerHTML = `
     <div class="dialog-hero" style="--dialog-accent:${project.accent}"><span class="dialog-monogram" aria-hidden="true">${project.monogram}</span></div>
@@ -507,17 +670,10 @@ function openProject(id) {
   }
   document.body.style.overflow = 'hidden';
   const shareUrl = new URL(window.location.href);
+  shareUrl.searchParams.delete('photo');
   shareUrl.searchParams.set('project', id);
   window.history.replaceState(null, '', shareUrl);
-  projectDialog.classList.remove('dialog-animating-out');
-  if (motionEnabled()) {
-    projectDialog.classList.remove('dialog-animating-in');
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => projectDialog.classList.add('dialog-animating-in'));
-    });
-  } else {
-    projectDialog.classList.add('dialog-animating-in');
-  }
+  animateDialogOpen(projectDialog);
 }
 
 grid.addEventListener('click', (event) => {
@@ -525,11 +681,11 @@ grid.addEventListener('click', (event) => {
   if (button) openProject(button.dataset.project);
 });
 
-let dialogCloseTimer = 0;
+let dialogCloseTimer = { id: 0 };
 
 function finishDialogClose() {
-  window.clearTimeout(dialogCloseTimer);
-  dialogCloseTimer = 0;
+  window.clearTimeout(dialogCloseTimer.id);
+  dialogCloseTimer.id = 0;
   if (!projectDialog.open) {
     projectDialog.classList.remove('dialog-animating-in', 'dialog-animating-out');
     return;
@@ -545,27 +701,10 @@ function finishDialogClose() {
 }
 
 function closeDialog() {
-  if (!projectDialog.open) return;
-  if (!motionEnabled()) {
-    finishDialogClose();
-    return;
-  }
-  if (!projectDialog.classList.contains('dialog-animating-in')) {
-    finishDialogClose();
-    return;
-  }
-  projectDialog.classList.remove('dialog-animating-in');
-  projectDialog.classList.add('dialog-animating-out');
-  const onTransitionEnd = (event) => {
-    if (event.target !== projectDialog) return;
-    projectDialog.removeEventListener('transitionend', onTransitionEnd);
-    finishDialogClose();
-  };
-  projectDialog.addEventListener('transitionend', onTransitionEnd);
-  dialogCloseTimer = window.setTimeout(finishDialogClose, 320);
+  closeAnimatedDialog(projectDialog, finishDialogClose, dialogCloseTimer);
 }
 
-dialogClose.addEventListener('click', closeDialog);
+if (dialogClose) dialogClose.addEventListener('click', closeDialog);
 projectDialog.addEventListener('click', (event) => {
   if (event.target === projectDialog) closeDialog();
 });
@@ -578,6 +717,54 @@ projectDialog.addEventListener('cancel', (event) => {
   if (!motionEnabled()) return;
   event.preventDefault();
   closeDialog();
+});
+
+if (galleryGrid) {
+  renderGallery();
+  galleryGrid.addEventListener('click', (event) => {
+    const trigger = event.target.closest('[data-gallery]');
+    if (!trigger) return;
+    openGallery(trigger.dataset.gallery, { focusTrigger: trigger });
+  });
+}
+
+if (photoDialogClose) photoDialogClose.addEventListener('click', closePhotoDialog);
+if (photoDialogPrev) photoDialogPrev.addEventListener('click', () => navigateGallery(-1));
+if (photoDialogNext) photoDialogNext.addEventListener('click', () => navigateGallery(1));
+if (photoDialog) {
+  photoDialog.addEventListener('click', (event) => {
+    if (event.target === photoDialog) closePhotoDialog();
+  });
+  photoDialog.addEventListener('close', () => {
+    if (!projectDialog?.open) document.body.style.overflow = '';
+    photoDialog.classList.remove('dialog-animating-in', 'dialog-animating-out');
+  });
+  photoDialog.addEventListener('cancel', (event) => {
+    if (!motionEnabled()) return;
+    event.preventDefault();
+    closePhotoDialog();
+  });
+  let swipeStartX = 0;
+  photoDialog.addEventListener('touchstart', (event) => {
+    swipeStartX = event.changedTouches[0].screenX;
+  }, { passive: true });
+  photoDialog.addEventListener('touchend', (event) => {
+    const deltaX = event.changedTouches[0].screenX - swipeStartX;
+    if (Math.abs(deltaX) < 48) return;
+    navigateGallery(deltaX > 0 ? -1 : 1);
+  }, { passive: true });
+}
+
+document.addEventListener('keydown', (event) => {
+  if (!photoDialog?.open) return;
+  if (event.key === 'ArrowLeft') {
+    event.preventDefault();
+    navigateGallery(-1);
+  }
+  if (event.key === 'ArrowRight') {
+    event.preventDefault();
+    navigateGallery(1);
+  }
 });
 
 const heroStats = document.querySelector('.hero-stats');
@@ -686,8 +873,12 @@ if (currentYear) {
 }
 renderProjects();
 
-const shareProjectId = new URLSearchParams(window.location.search).get('project');
-if (shareProjectId && projects.some((item) => item.id === shareProjectId)) {
+const launchParams = new URLSearchParams(window.location.search);
+const sharePhotoId = launchParams.get('photo');
+const shareProjectId = launchParams.get('project');
+if (sharePhotoId && galleryPhotos.some((item) => item.id === sharePhotoId)) {
+  window.setTimeout(() => openGallery(sharePhotoId), motionEnabled() ? 320 : 0);
+} else if (shareProjectId && projects.some((item) => item.id === shareProjectId)) {
   window.setTimeout(() => openProject(shareProjectId), motionEnabled() ? 320 : 0);
 }
 

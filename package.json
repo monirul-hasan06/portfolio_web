@@ -2,7 +2,7 @@
   "name": "monirul-portfolio",
   "private": true,
   "scripts": {
-    "check": "node --check assets/js/app.js && node scripts/validate-projects.mjs && node scripts/validate-links.mjs",
+    "check": "node --check assets/js/app.js && node scripts/validate-projects.mjs && node scripts/validate-gallery.mjs && node scripts/validate-links.mjs",
     "check:live": "node scripts/validate-live-urls.mjs",
     "check:remote": "node scripts/validate-links.mjs --remote",
     "check:all": "npm run check && npm run check:live && npm run check:remote",
