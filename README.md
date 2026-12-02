@@ -18,13 +18,27 @@ A dependency-free static portfolio that can be deployed directly to Vercel, Netl
 
 ## Run locally
 
-Use any local static server. From the project folder:
-
 ```bash
-python -m http.server 8080
+npm run dev
 ```
 
-Open `http://localhost:8080`.
+Or any static server (for example `python -m http.server 8080`) from the project folder.
+
+## Checks
+
+```bash
+npm run check          # syntax, project data, local HTML links
+npm run check:live     # HTTP check for deployed project URLs
+npm run check:remote   # optional HTTP check for external links in index.html
+```
+
+## Maintenance before deploy
+
+1. Update project cards in `assets/js/app.js` (live URLs, copy, featured flags).
+2. Replace the CV PDF if needed (`assets/docs/Monirul-Hasan-Mithu-CV.pdf`).
+3. Run `npm run check`, `npm run check:live`, and `npm run check:remote`.
+4. Bump the service worker cache name in `sw.js` so returning visitors get fresh HTML/CSS.
+5. Update `lastmod` in `sitemap.xml`.
 
 ## Deploy to Vercel
 

@@ -24,7 +24,9 @@ for (const attributes of links) {
   }
 }
 
-if (process.env.CHECK_REMOTE_LINKS === '1') {
+const checkRemote = process.env.CHECK_REMOTE_LINKS === '1' || process.argv.includes('--remote');
+
+if (checkRemote) {
   const remoteLinks = [...new Set([...html.matchAll(/\bhref=["'](https?:\/\/[^"']+)["']/gi)].map((match) => match[1]))];
   const blocked = [];
   for (const href of remoteLinks) {
@@ -45,4 +47,4 @@ if (errors.length) {
   process.exit(1);
 }
 
-console.log(`Validated ${links.length} HTML links${process.env.CHECK_REMOTE_LINKS === '1' ? ' and remote destinations' : ''}.`);
+console.log(`Validated ${links.length} HTML links${checkRemote ? ' and remote destinations' : ''}.`);

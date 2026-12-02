@@ -84,7 +84,7 @@ const projects = [
     year: '2026',
     category: ['featured', 'fullstack'],
     type: 'Community publishing app',
-    status: 'Live',
+    status: 'Source',
     accent: '#eab308',
     summary: 'A public community writing app where content is posted, browsed, and shared through a responsive TypeScript-driven interface.',
     tech: ['React', 'TypeScript', 'Supabase', 'Vite', 'Tailwind'],
@@ -94,7 +94,7 @@ const projects = [
       'A responsive, deployed TypeScript interface.'
     ],
     github: 'https://github.com/monirul-hasan06/public-wall',
-    live: 'https://deyal-likhon.vercel.app'
+    live: ''
   },
   {
     id: 'cloudgallery',
@@ -103,7 +103,7 @@ const projects = [
     year: '2026',
     category: ['featured', 'fullstack'],
     type: 'Gallery application',
-    status: 'Live',
+    status: 'Source',
     accent: '#3b82f6',
     summary: 'A split frontend-and-backend gallery project for organizing and presenting visual content through a web interface.',
     tech: ['JavaScript', 'CSS', 'HTML', 'Frontend', 'Backend'],
@@ -113,7 +113,7 @@ const projects = [
       'Deployed web application with a public source repository.'
     ],
     github: 'https://github.com/monirul-hasan06/cloudgallery',
-    live: 'https://cloudgallery-one.vercel.app'
+    live: ''
   },
   {
     id: 'msn-bangla-learn',
@@ -122,7 +122,7 @@ const projects = [
     year: '2026',
     category: ['fullstack'],
     type: 'Learning platform',
-    status: 'Live',
+    status: 'Source',
     accent: '#10b981',
     summary: 'A Bangla-focused learning application built with TypeScript, Supabase, reusable components, and a modern Vite workflow.',
     tech: ['TypeScript', 'Supabase', 'React', 'Vite', 'PL/pgSQL'],
@@ -132,7 +132,7 @@ const projects = [
       'Production deployment with a TypeScript-first codebase.'
     ],
     github: 'https://github.com/monirul-hasan06/msn-bangla-learn',
-    live: 'https://msn-orcin-theta.vercel.app'
+    live: ''
   },
   {
     id: 'pdf-shop',
