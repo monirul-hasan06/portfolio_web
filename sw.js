@@ -1,11 +1,13 @@
-const CACHE = 'monirul-portfolio-v8-offline-navigation';
+const CACHE = 'monirul-portfolio-v9-offline-navigation';
 const CORE = [
   '/',
   '/index.html',
   '/assets/css/styles.css',
   '/assets/js/app.js',
   '/assets/images/profile.webp',
+  '/assets/images/favicon.svg',
   '/assets/images/favicon.png',
+  '/assets/images/apple-touch-icon.png',
   '/assets/images/icon-maskable.svg',
   '/assets/docs/Monirul-Hasan-Mithu-CV.pdf'
 ];

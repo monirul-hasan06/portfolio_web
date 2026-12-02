@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Monirul Hasan Mithu">
+  <defs>
+    <linearGradient id="mh-accent" x1="20%" y1="8%" x2="84%" y2="92%">
+      <stop offset="0%" stop-color="#8b5cf6"/>
+      <stop offset="50%" stop-color="#a78bfa"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#080b14"/>
+  <rect x="10" y="10" width="492" height="492" rx="102" fill="none" stroke="#8b5cf6" stroke-opacity="0.2" stroke-width="3"/>
+  <path fill="url(#mh-accent)" d="M118 348V152h54l84 118 84-118h54v196h-54V248l-84 100h-48l-84-100v100h-54Z"/>
+</svg>

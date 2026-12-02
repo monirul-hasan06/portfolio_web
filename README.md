@@ -68,6 +68,7 @@ The service worker caches the core shell and uses the cached homepage for offlin
 - Styling: `assets/css/styles.css`
 - CV: replace `assets/docs/Monirul-Hasan-Mithu-CV.pdf` with an updated file using the same name
 - Profile and gallery images: `assets/images/`
+- Favicon source: `assets/images/favicon.svg`. Regenerate PNGs after edits: install `@resvg/resvg-js` once, then `npm run favicons`.
 
 ## Contact form activation
 

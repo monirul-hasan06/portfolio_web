@@ -1,5 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#080b14"/>
-  <rect x="64" y="64" width="384" height="384" rx="88" fill="#8b5cf6"/>
-  <path d="M154 174h56v164h-56V174Zm102 0h56v24c17-19 38-29 64-29 53 0 82 32 82 92v77h-56v-68c0-31-12-46-36-46-29 0-43 19-43 57v57h-56V174Z" fill="#fff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Monirul Hasan Mithu">
+  <defs>
+    <linearGradient id="mh-accent" x1="20%" y1="8%" x2="84%" y2="92%">
+      <stop offset="0%" stop-color="#8b5cf6"/>
+      <stop offset="50%" stop-color="#a78bfa"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="#080b14"/>
+  <path fill="url(#mh-accent)" d="M136 328V176h46l70 96 70-96h46v152h-46V258l-70 84h-40l-70-84v70h-46Z"/>
 </svg>
