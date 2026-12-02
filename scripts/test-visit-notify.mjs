@@ -27,7 +27,16 @@ loadEnvFile('.env');
 const apiKey = process.env.RESEND_API_KEY;
 const from = process.env.RESEND_FROM || 'Portfolio <onboarding@resend.dev>';
 const to = process.env.NOTIFY_EMAIL || 'dev.get.in.touch@gmail.com';
-const siteUrl = process.env.SITE_URL || 'https://me-at-portfolio-web.vercel.app';
+const siteUrls = (process.env.SITE_URLS || process.env.SITE_URL || '')
+  .split(',')
+  .map((item) => item.trim())
+  .filter(Boolean);
+if (!siteUrls.length) {
+  siteUrls.push(
+    'https://me-at-portfolio-web.vercel.app',
+    'https://monirul-hasan-mithu.pages.dev'
+  );
+}
 
 if (!apiKey) {
   console.error('Missing RESEND_API_KEY. Copy .env.example → .env.local and set your Resend API key.');
@@ -40,7 +49,7 @@ async function sendResendTest() {
     `Time (UTC): ${new Date().toISOString()}`,
     'This is a manual test from scripts/test-visit-notify.mjs.',
     'If you received this, Resend + NOTIFY_EMAIL are configured correctly.',
-    `Site: ${siteUrl}`
+    `Sites: ${siteUrls.join(', ')}`
   ].join('\n');
 
   const response = await fetch('https://api.resend.com/emails', {
@@ -70,7 +79,7 @@ async function sendResendTest() {
   }
 }
 
-async function pingLiveApi() {
+async function pingLiveApi(siteUrl) {
   const payload = {
     event: 'visit_test',
     href: siteUrl,
@@ -91,11 +100,13 @@ async function pingLiveApi() {
     body: JSON.stringify(payload)
   });
 
-  console.log('Live POST /api/visit →', response.status, response.statusText || '');
+  console.log(`${siteUrl} POST /api/visit →`, response.status, response.statusText || '');
   if (response.status === 204) {
-    console.log('Server accepted the visit ping. Check Gmail for "Portfolio · visit_test" (needs Vercel env vars).');
+    console.log('Server accepted the visit ping (set Resend env on that host for email).');
   }
 }
 
 await sendResendTest();
-await pingLiveApi();
+for (const siteUrl of siteUrls) {
+  await pingLiveApi(siteUrl);
+}

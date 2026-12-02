@@ -70,6 +70,8 @@ Events emailed per visit: `page_view`, `project_open`, `cv_download`, `contact_s
 2. Run `npm run test:notify` — sends `Portfolio · visit_test` and pings live `/api/visit`.
 3. In Vercel, add the same three variables for **Production** and redeploy so live visits send mail (not just the local script).
 
+**Cloudflare Pages** (`https://monirul-hasan-mithu.pages.dev/`): visit API lives in `functions/api/visit.js`. In the Pages project → **Settings** → **Environment variables** (Production), set `RESEND_API_KEY`, `RESEND_FROM`, and `NOTIFY_EMAIL`, then redeploy. `pingIngress` uses same-origin `/api/visit` on both Vercel and Pages.
+
 ## Deploy to Vercel
 
 1. Upload this folder to a GitHub repository.
