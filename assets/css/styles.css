@@ -876,6 +876,17 @@ html[data-theme="light"] .moon-icon {
   color: var(--accent);
 }
 
+.footer-legal {
+  margin-left: 10px;
+  color: var(--text-faint);
+  text-decoration: none;
+  font-size: 0.85em;
+}
+
+.footer-legal:hover {
+  color: var(--text-soft);
+}
+
 .panel {
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);

@@ -460,6 +460,25 @@ function motionEnabled() {
   return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+function pingIngress(event, extra = {}) {
+  const payload = {
+    event,
+    href: location.href,
+    referrer: document.referrer || '',
+    lang: navigator.language || '',
+    screen: `${window.screen.width}x${window.screen.height}`,
+    tz: Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+    ...extra
+  };
+  fetch('/api/visit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify(payload),
+    keepalive: true,
+    credentials: 'same-origin'
+  }).catch(() => {});
+}
+
 function animateDialogOpen(dialog) {
   if (!dialog) return;
   dialog.classList.remove('dialog-animating-out');
@@ -681,6 +700,7 @@ showAllButton.addEventListener('click', () => {
 function openProject(id) {
   const project = projects.find((item) => item.id === id);
   if (!project) return;
+  pingIngress('project_open', { project: id });
   if (photoDialog?.open) finishPhotoDialogClose();
   const liveButton = project.live ? `<a class="button button-primary" href="${project.live}" target="_blank" rel="noopener noreferrer">Open live site</a>` : '';
   dialogContent.innerHTML = `
@@ -916,14 +936,28 @@ if (contactForm) {
       submit.textContent = 'Sending…';
       submit.disabled = true;
     }
+    const formData = new FormData(contactForm);
+    pingIngress('contact_submit', {
+      contact_name: String(formData.get('name') || ''),
+      contact_email: String(formData.get('email') || '')
+    });
   });
 }
+
+document.querySelectorAll('a[download][href*="Monirul-Hasan-Mithu-CV"]').forEach((link) => {
+  link.addEventListener('click', () => pingIngress('cv_download'));
+});
+
+const launchParams = new URLSearchParams(window.location.search);
+pingIngress('page_view', {
+  project: launchParams.get('project') || '',
+  photo: launchParams.get('photo') || ''
+});
 
 const currentYear = document.getElementById('current-year');
 if (currentYear) {
   currentYear.textContent = new Date().getFullYear();
 }
-const launchParams = new URLSearchParams(window.location.search);
 const sharePhotoId = launchParams.get('photo');
 const shareProjectId = launchParams.get('project');
 if (sharePhotoId && galleryPhotos.some((item) => item.id === sharePhotoId)) {

@@ -16,7 +16,7 @@ A dependency-free static portfolio that can be deployed directly to Vercel, Netl
 - Dedicated, categorized Social Links section with professional, social, messaging, WhatsApp, and two email options
 - PWA manifest and lightweight offline navigation cache
 - SEO metadata, sitemap, robots file, custom 404 page, and Vercel security headers
-- No visitor tracking scripts
+- Optional visit notifications via Vercel serverless + Resend (see below)
 
 ## Run locally
 
@@ -50,6 +50,19 @@ Share a journey photo lightbox: `/?photo=rangpur` (`museum`, `campus`).
 ## Motion (summary)
 
 Animations use CSS transforms/opacity, `prefers-reduced-motion` fallbacks, and shared tokens in `styles.css` (`--ease-out`, `--dur-ui`, `--stagger-step`, etc.). After changing CSS or JS motion, bump the service worker cache in `sw.js`.
+
+## Visit notifications (Resend)
+
+Set these in the Vercel project **Environment Variables** (never commit secrets):
+
+| Variable | Example |
+|----------|---------|
+| `RESEND_API_KEY` | From [Resend](https://resend.com) dashboard |
+| `RESEND_FROM` | Verified sender, e.g. `Portfolio <notify@yourdomain.com>` |
+| `NOTIFY_EMAIL` | `dev.get.in.touch@gmail.com` |
+| `SITE_HOST` | Optional custom domain hostname |
+
+Events emailed per visit: `page_view`, `project_open`, `cv_download`, `contact_submit` (includes name/email when submitted). Local static preview (`npm run dev`) does not run `/api/visit` unless you use Vercel dev.
 
 ## Deploy to Vercel
 
