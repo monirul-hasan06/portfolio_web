@@ -1,10 +1,14 @@
-const CACHE = 'monirul-portfolio-v10-offline-navigation';
+const CACHE = 'monirul-portfolio-v11-offline-navigation';
 const CORE = [
   '/',
   '/index.html',
   '/assets/css/styles.css',
   '/assets/js/app.js',
+  '/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2',
+  '/assets/fonts/sora-latin-wght-normal.woff2',
   '/assets/images/profile.webp',
+  '/assets/images/og-image.svg',
+  '/assets/images/previews/preview-frame.svg',
   '/assets/images/favicon.svg',
   '/assets/images/favicon.png',
   '/assets/images/apple-touch-icon.png',

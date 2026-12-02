@@ -18,7 +18,8 @@ const projects = [
       'Web Push notifications, installable PWA support, light/dark themes, and 24-hour post-view expiry.'
     ],
     github: 'https://github.com/monirul-hasan06/blink-chat',
-    live: 'https://blink-texting.vercel.app'
+    live: 'https://blink-texting.vercel.app',
+    preview: 'assets/images/previews/preview-frame.svg'
   },
   {
     id: 'metalix',
@@ -37,7 +38,8 @@ const projects = [
       'Order validation and configuration for WhatsApp, bKash, and Nagad contact flows.'
     ],
     github: 'https://github.com/monirul-hasan06/metalix',
-    live: 'https://metalix-shop.vercel.app'
+    live: 'https://metalix-shop.vercel.app',
+    preview: 'assets/images/previews/preview-frame.svg'
   },
   {
     id: 'elevated-library',
@@ -56,7 +58,8 @@ const projects = [
       'Admin management, Supabase RLS, private R2 downloads, email delivery, and light/dark mode.'
     ],
     github: 'https://github.com/monirul-hasan06/elevated-library',
-    live: 'https://elevated-library.vercel.app'
+    live: 'https://elevated-library.vercel.app',
+    preview: 'assets/images/previews/preview-frame.svg'
   },
   {
     id: 'bubt-blood-bank',
@@ -75,7 +78,8 @@ const projects = [
       'Responsive React interface deployed on Vercel.'
     ],
     github: 'https://github.com/monirul-hasan06/bubt-blood-bank',
-    live: 'https://bubt-blood-bank.vercel.app'
+    live: 'https://bubt-blood-bank.vercel.app',
+    preview: 'assets/images/previews/preview-frame.svg'
   },
   {
     id: 'public-wall',
@@ -344,6 +348,7 @@ const themeButton = document.querySelector('.theme-toggle');
 const menuButton = document.querySelector('.menu-toggle');
 const mobileMenu = document.getElementById('mobile-menu');
 const grid = document.getElementById('projects-grid');
+const featuredStrip = document.getElementById('featured-strip');
 const resultCount = document.getElementById('project-result-count');
 const showAllButton = document.getElementById('show-all-projects');
 const searchInput = document.getElementById('project-search');
@@ -579,10 +584,16 @@ function projectCard(project, index) {
     ? `<a href="${project.live}" target="_blank" rel="noopener noreferrer" aria-label="Open ${project.title} live site">Live <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M10 14 19 5M19 14v5H5V5h5"/></svg></a>`
     : `<a href="${project.github}" target="_blank" rel="noopener noreferrer" aria-label="Open ${project.title} source">Source <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M10 14 19 5M19 14v5H5V5h5"/></svg></a>`;
 
+  const artClass = project.preview ? ' project-art--preview' : '';
+  const preview = project.preview
+    ? `<img class="project-preview" src="${project.preview}" alt="" loading="lazy" decoding="async">`
+    : '';
+
   return `
     <article class="project-card project-card-enter" style="--card-accent:${project.accent};--card-i:${index}">
-      <div class="project-art">
+      <div class="project-art${artClass}">
         <span class="project-status${project.status === 'Live' ? ' is-live' : ''}">${project.status}</span>
+        ${preview}
         <span class="project-monogram" aria-hidden="true">${project.monogram}</span>
       </div>
       <div class="project-content">
@@ -605,6 +616,29 @@ function getMatchedProjects() {
     const haystack = [project.title, project.type, project.summary, ...project.tech].join(' ').toLowerCase();
     return filterMatch && (!query || haystack.includes(query));
   });
+}
+
+function featuredCard(project) {
+  const preview = project.preview
+    ? `<img src="${project.preview}" alt="" width="400" height="220" loading="lazy" decoding="async">`
+    : '';
+  return `
+    <a class="featured-card reveal" href="${project.live}" target="_blank" rel="noopener noreferrer" style="--fc-accent:${project.accent}">
+      <div class="featured-card-art">${preview}</div>
+      <div>
+        <h3>${project.title}</h3>
+        <p>${project.type}</p>
+        <div class="featured-card-meta"><span>Live</span><span aria-hidden="true">↗</span></div>
+      </div>
+    </a>`;
+}
+
+function renderFeaturedStrip() {
+  if (!featuredStrip) return;
+  const items = projects.filter((project) => project.category.includes('featured') && project.live);
+  featuredStrip.innerHTML = items.length
+    ? items.map(featuredCard).join('')
+    : '';
 }
 
 function renderProjects() {
@@ -767,6 +801,24 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
+renderFeaturedStrip();
+renderProjects();
+document.querySelectorAll('#featured-strip .reveal').forEach((item) => {
+  if ('IntersectionObserver' in window) {
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px' });
+    obs.observe(item);
+  } else {
+    item.classList.add('visible');
+  }
+});
+
 const heroStats = document.querySelector('.hero-stats');
 if (heroStats && 'IntersectionObserver' in window) {
   const statsObserver = new IntersectionObserver((entries) => {
@@ -871,8 +923,6 @@ const currentYear = document.getElementById('current-year');
 if (currentYear) {
   currentYear.textContent = new Date().getFullYear();
 }
-renderProjects();
-
 const launchParams = new URLSearchParams(window.location.search);
 const sharePhotoId = launchParams.get('photo');
 const shareProjectId = launchParams.get('project');
