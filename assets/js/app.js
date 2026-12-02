@@ -82,7 +82,7 @@ const projects = [
     title: 'Public Wall',
     monogram: 'PW',
     year: '2026',
-    category: ['featured', 'fullstack'],
+    category: ['fullstack'],
     type: 'Community publishing app',
     status: 'Source',
     accent: '#eab308',
@@ -101,7 +101,7 @@ const projects = [
     title: 'CloudGallery',
     monogram: 'CG',
     year: '2026',
-    category: ['featured', 'fullstack'],
+    category: ['fullstack'],
     type: 'Gallery application',
     status: 'Source',
     accent: '#3b82f6',
@@ -506,6 +506,9 @@ function openProject(id) {
     projectDialog.showModal();
   }
   document.body.style.overflow = 'hidden';
+  const shareUrl = new URL(window.location.href);
+  shareUrl.searchParams.set('project', id);
+  window.history.replaceState(null, '', shareUrl);
   projectDialog.classList.remove('dialog-animating-out');
   if (motionEnabled()) {
     projectDialog.classList.remove('dialog-animating-in');
@@ -534,6 +537,11 @@ function finishDialogClose() {
   projectDialog.close();
   document.body.style.overflow = '';
   projectDialog.classList.remove('dialog-animating-in', 'dialog-animating-out');
+  const shareUrl = new URL(window.location.href);
+  if (shareUrl.searchParams.has('project')) {
+    shareUrl.searchParams.delete('project');
+    window.history.replaceState(null, '', `${shareUrl.pathname}${shareUrl.search}${shareUrl.hash}`);
+  }
 }
 
 function closeDialog() {
@@ -677,6 +685,11 @@ if (currentYear) {
   currentYear.textContent = new Date().getFullYear();
 }
 renderProjects();
+
+const shareProjectId = new URLSearchParams(window.location.search).get('project');
+if (shareProjectId && projects.some((item) => item.id === shareProjectId)) {
+  window.setTimeout(() => openProject(shareProjectId), motionEnabled() ? 320 : 0);
+}
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

@@ -5,6 +5,7 @@
     "check": "node --check assets/js/app.js && node scripts/validate-projects.mjs && node scripts/validate-links.mjs",
     "check:live": "node scripts/validate-live-urls.mjs",
     "check:remote": "node scripts/validate-links.mjs --remote",
+    "check:all": "npm run check && npm run check:live && npm run check:remote",
     "dev": "npx --yes serve ."
   }
 }

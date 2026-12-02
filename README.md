@@ -1,5 +1,7 @@
 # Monirul Hasan Mithu — Modern portfolio
 
+[![Check](https://github.com/monirul-hasan06/portfolio_web/actions/workflows/check.yml/badge.svg)](https://github.com/monirul-hasan06/portfolio_web/actions/workflows/check.yml)
+
 A dependency-free static portfolio that can be deployed directly to Vercel, Netlify, GitHub Pages, or any normal web host.
 
 ## Included
@@ -30,7 +32,10 @@ Or any static server (for example `python -m http.server 8080`) from the project
 npm run check          # syntax, project data, local HTML links
 npm run check:live     # HTTP check for deployed project URLs
 npm run check:remote   # optional HTTP check for external links in index.html
+npm run check:all      # all of the above
 ```
+
+Share a project detail dialog: `/?project=blink-chat` (replace with any project `id` from `app.js`).
 
 ## Maintenance before deploy
 
@@ -39,6 +44,10 @@ npm run check:remote   # optional HTTP check for external links in index.html
 3. Run `npm run check`, `npm run check:live`, and `npm run check:remote`.
 4. Bump the service worker cache name in `sw.js` so returning visitors get fresh HTML/CSS.
 5. Update `lastmod` in `sitemap.xml`.
+
+## Motion (summary)
+
+Animations use CSS transforms/opacity, `prefers-reduced-motion` fallbacks, and shared tokens in `styles.css` (`--ease-out`, `--dur-ui`, `--stagger-step`, etc.). After changing CSS or JS motion, bump the service worker cache in `sw.js`.
 
 ## Deploy to Vercel
 
