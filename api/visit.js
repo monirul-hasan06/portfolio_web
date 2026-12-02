@@ -62,7 +62,7 @@ module.exports = async (req, res) => {
 
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM;
-  const to = process.env.NOTIFY_EMAIL || 'dev.get.in.touch@gmail.com';
+  const to = process.env.NOTIFY_EMAIL || 'monirul.hasan513@gmail.com';
 
   let body = req.body;
   if (typeof body === 'string') {
@@ -104,7 +104,7 @@ module.exports = async (req, res) => {
   }
 
   try {
-    await fetch(RESEND_URL, {
+    const mail = await fetch(RESEND_URL, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${apiKey}`,
@@ -117,8 +117,12 @@ module.exports = async (req, res) => {
         text
       })
     });
-  } catch {
-    // Fail silently for visitors.
+    if (!mail.ok) {
+      const detail = await mail.text();
+      console.error('[visit] Resend failed', mail.status, detail.slice(0, 500));
+    }
+  } catch (error) {
+    console.error('[visit] Resend request error', error?.message || error);
   }
 
   res.status(204).end();

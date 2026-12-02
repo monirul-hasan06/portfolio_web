@@ -59,10 +59,16 @@ Set these in the Vercel project **Environment Variables** (never commit secrets)
 |----------|---------|
 | `RESEND_API_KEY` | From [Resend](https://resend.com) dashboard |
 | `RESEND_FROM` | Verified sender, e.g. `Portfolio <notify@yourdomain.com>` |
-| `NOTIFY_EMAIL` | `dev.get.in.touch@gmail.com` |
+| `NOTIFY_EMAIL` | `monirul.hasan513@gmail.com` (required with `onboarding@resend.dev` until a domain is verified on Resend; then you can use `dev.get.in.touch@gmail.com`) |
 | `SITE_HOST` | Optional custom domain hostname |
 
 Events emailed per visit: `page_view`, `project_open`, `cv_download`, `contact_submit` (includes name/email when submitted). Local static preview (`npm run dev`) does not run `/api/visit` unless you use Vercel dev.
+
+**Quick test (Gmail):**
+
+1. Copy `.env.example` → `.env.local` and set `RESEND_API_KEY` (same key as other Resend projects is fine).
+2. Run `npm run test:notify` — sends `Portfolio · visit_test` and pings live `/api/visit`.
+3. In Vercel, add the same three variables for **Production** and redeploy so live visits send mail (not just the local script).
 
 ## Deploy to Vercel
 

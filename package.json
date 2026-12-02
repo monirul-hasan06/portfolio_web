@@ -7,6 +7,7 @@
     "check:remote": "node scripts/validate-links.mjs --remote",
     "check:all": "npm run check && npm run check:live && npm run check:remote",
     "dev": "npx --yes serve .",
-    "favicons": "node scripts/generate-favicons.mjs"
+    "favicons": "node scripts/generate-favicons.mjs",
+    "test:notify": "node scripts/test-visit-notify.mjs"
   }
 }
