@@ -62,7 +62,13 @@ Set these in the Vercel project **Environment Variables** (never commit secrets)
 | `NOTIFY_EMAIL` | `monirul.hasan513@gmail.com` (required with `onboarding@resend.dev` until a domain is verified on Resend; then you can use `dev.get.in.touch@gmail.com`) |
 | `SITE_HOST` | Optional custom domain hostname |
 
-Events emailed per visit: `page_view`, `project_open`, `cv_download`, `contact_submit` (includes name/email when submitted). Local static preview (`npm run dev`) does not run `/api/visit` unless you use Vercel dev.
+Events emailed: `page_view`, `project_open`, `gallery_open`, `outbound_click` (WhatsApp, GitHub, LinkedIn, live project links, etc.), `cv_download`, `contact_submit` (name/email on submit). UTM params (`utm_source`, `utm_medium`, …) are stored for the session and included in every event.
+
+**Facebook bio link (recommended):**
+
+`https://monirul-hasan-mithu.pages.dev/?utm_source=facebook&utm_medium=bio`
+
+Local static preview (`npm run dev`) does not run `/api/visit` unless you use Vercel dev or Cloudflare Pages with functions.
 
 **Quick test (Gmail):**
 

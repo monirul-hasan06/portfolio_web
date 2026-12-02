@@ -460,7 +460,39 @@ function motionEnabled() {
   return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
+
+function readUtmFromSearch(search) {
+  const params = new URLSearchParams(search);
+  const utm = {};
+  UTM_KEYS.forEach((key) => {
+    const value = params.get(key);
+    if (value) utm[key] = value.trim().slice(0, 80);
+  });
+  return utm;
+}
+
+function sessionUtmPayload() {
+  const fromUrl = readUtmFromSearch(location.search);
+  if (Object.keys(fromUrl).length) {
+    try {
+      sessionStorage.setItem('portfolio-utm', JSON.stringify(fromUrl));
+    } catch {
+      // Ignore storage restrictions.
+    }
+    return fromUrl;
+  }
+  try {
+    const stored = sessionStorage.getItem('portfolio-utm');
+    if (stored) return JSON.parse(stored);
+  } catch {
+    // Ignore parse/storage issues.
+  }
+  return {};
+}
+
 function pingIngress(event, extra = {}) {
+  const utm = sessionUtmPayload();
   const payload = {
     event,
     href: location.href,
@@ -468,6 +500,7 @@ function pingIngress(event, extra = {}) {
     lang: navigator.language || '',
     screen: `${window.screen.width}x${window.screen.height}`,
     tz: Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+    ...utm,
     ...extra
   };
   fetch('/api/visit', {
@@ -543,6 +576,7 @@ function setGalleryDialogContent(photo) {
 function openGallery(id, options = {}) {
   const photo = galleryPhotos.find((item) => item.id === id);
   if (!photo || !photoDialog) return;
+  pingIngress('gallery_open', { photo: id });
   currentGalleryIndex = galleryPhotos.indexOf(photo);
   if (options.focusTrigger) galleryLastTrigger = options.focusTrigger;
   if (projectDialog?.open) finishDialogClose();
@@ -953,6 +987,33 @@ if (contactForm) {
 document.querySelectorAll('a[download][href*="Monirul-Hasan-Mithu-CV"]').forEach((link) => {
   link.addEventListener('click', () => pingIngress('cv_download'));
 });
+
+document.addEventListener(
+  'click',
+  (event) => {
+    const anchor = event.target.closest('a[href]');
+    if (!anchor) return;
+    const href = anchor.getAttribute('href');
+    if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
+    if (anchor.hasAttribute('download')) return;
+    let url;
+    try {
+      url = new URL(href, location.href);
+    } catch {
+      return;
+    }
+    if (url.origin === location.origin && url.pathname === location.pathname && !url.search) return;
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+    const label =
+      (anchor.getAttribute('aria-label') || anchor.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 80) ||
+      url.hostname;
+    pingIngress('outbound_click', {
+      link: url.href.slice(0, 500),
+      link_label: label
+    });
+  },
+  true
+);
 
 const launchParams = new URLSearchParams(window.location.search);
 pingIngress('page_view', {
