@@ -533,7 +533,12 @@ html[data-theme="light"] .moon-icon {
   font-weight: 750;
   box-shadow: 0 16px 35px rgba(0, 0, 0, 0.18);
   backdrop-filter: blur(14px);
+  animation: chip-float 7.5s ease-in-out infinite;
 }
+
+.chip-top { animation-delay: 0s; }
+.chip-left { animation-delay: -2.5s; }
+.chip-bottom { animation-delay: -4.8s; }
 
 .chip-top { top: 6%; right: 4%; }
 .chip-left { left: -5%; bottom: 28%; }
@@ -841,7 +846,11 @@ html[data-theme="light"] .moon-icon {
   cursor: pointer;
   font-size: 0.86rem;
   font-weight: 750;
-  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, transform 0.16s ease;
+}
+
+.filter-button:active {
+  transform: scale(0.97);
 }
 
 .filter-button:hover,
@@ -902,6 +911,11 @@ html[data-theme="light"] .moon-icon {
   transform: translateY(-7px);
   border-color: var(--line-strong);
   box-shadow: var(--shadow);
+}
+
+.project-card-enter {
+  animation: card-enter 0.38s ease both;
+  animation-delay: calc(min(var(--card-i, 0), 8) * 45ms);
 }
 
 .project-art {
@@ -1624,11 +1638,34 @@ html[data-theme="light"] .moon-icon {
   color: var(--text);
   padding: 0;
   box-shadow: 0 30px 100px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: translateY(18px) scale(0.985);
+  transition: opacity 0.26s ease, transform 0.26s ease;
+}
+
+.project-dialog.dialog-animating-in {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.project-dialog.dialog-animating-out {
+  opacity: 0;
+  transform: translateY(12px) scale(0.99);
 }
 
 .project-dialog::backdrop {
   background: rgba(3, 6, 14, 0.74);
   backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity 0.26s ease;
+}
+
+.project-dialog.dialog-animating-in::backdrop {
+  opacity: 1;
+}
+
+.project-dialog.dialog-animating-out::backdrop {
+  opacity: 0;
 }
 
 .dialog-close {
@@ -1754,6 +1791,13 @@ html[data-theme="light"] .moon-icon {
   transform: translateY(0);
 }
 
+.reveal-stagger > .reveal:nth-child(1) { transition-delay: 0ms; }
+.reveal-stagger > .reveal:nth-child(2) { transition-delay: 75ms; }
+.reveal-stagger > .reveal:nth-child(3) { transition-delay: 150ms; }
+.reveal-stagger > .reveal:nth-child(4) { transition-delay: 225ms; }
+.reveal-stagger > .reveal:nth-child(5) { transition-delay: 300ms; }
+.reveal-stagger > .reveal:nth-child(6) { transition-delay: 375ms; }
+
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
@@ -1761,6 +1805,32 @@ html[data-theme="light"] .moon-icon {
 @keyframes morph {
   0%, 100% { border-radius: 42% 58% 56% 44% / 45% 42% 58% 55%; }
   50% { border-radius: 57% 43% 44% 56% / 55% 58% 42% 45%; }
+}
+
+@keyframes chip-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes empty-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.empty-projects-enter {
+  animation: empty-enter 0.28s ease both;
 }
 
 @media (max-width: 1120px) {
@@ -1954,4 +2024,10 @@ html[data-theme="light"] .moon-icon {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
   .reveal { opacity: 1; transform: none; }
+  .reveal-stagger > .reveal { transition-delay: 0ms !important; }
+  .project-dialog,
+  .project-dialog::backdrop {
+    opacity: 1;
+    transform: none;
+  }
 }

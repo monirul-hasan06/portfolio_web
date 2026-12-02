@@ -404,13 +404,17 @@ document.addEventListener('click', (event) => {
   if (!mobileMenu.hidden && !mobileMenu.contains(event.target) && event.target !== menuButton) setMenu(false);
 });
 
-function projectCard(project) {
+function motionEnabled() {
+  return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function projectCard(project, index) {
   const liveLink = project.live
     ? `<a href="${project.live}" target="_blank" rel="noopener noreferrer" aria-label="Open ${project.title} live site">Live <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M10 14 19 5M19 14v5H5V5h5"/></svg></a>`
     : `<a href="${project.github}" target="_blank" rel="noopener noreferrer" aria-label="Open ${project.title} source">Source <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M10 14 19 5M19 14v5H5V5h5"/></svg></a>`;
 
   return `
-    <article class="project-card" style="--card-accent:${project.accent}">
+    <article class="project-card project-card-enter" style="--card-accent:${project.accent};--card-i:${index}">
       <div class="project-art">
         <span class="project-status">${project.status}</span>
         <span class="project-monogram" aria-hidden="true">${project.monogram}</span>
@@ -441,7 +445,9 @@ function renderProjects() {
   const matched = getMatchedProjects();
   const queryActive = Boolean(searchInput.value.trim()) || activeFilter !== 'all';
   const visible = expanded || queryActive ? matched : matched.slice(0, 6);
-  grid.innerHTML = visible.length ? visible.map(projectCard).join('') : '<div class="empty-projects">No project matches that search. Try another term or filter.</div>';
+  grid.innerHTML = visible.length
+    ? visible.map((project, index) => projectCard(project, index)).join('')
+    : '<div class="empty-projects empty-projects-enter">No project matches that search. Try another term or filter.</div>';
   resultCount.textContent = `${matched.length} project${matched.length === 1 ? '' : 's'} found`;
   showAllButton.hidden = queryActive || matched.length <= 6;
   showAllButton.textContent = expanded ? 'Show fewer projects' : `Show all ${matched.length} projects`;
@@ -484,13 +490,22 @@ function openProject(id) {
         <a class="button button-ghost" href="${project.github}" target="_blank" rel="noopener noreferrer">View source</a>
       </div>
     </div>`;
-    if (typeof projectDialog.showModal === 'function') {
-      projectDialog.showModal();
-    } else if (window.dialogPolyfill) {
-      window.dialogPolyfill.registerDialog(projectDialog);
-      projectDialog.showModal();
-    }
+  if (typeof projectDialog.showModal === 'function') {
+    projectDialog.showModal();
+  } else if (window.dialogPolyfill) {
+    window.dialogPolyfill.registerDialog(projectDialog);
+    projectDialog.showModal();
+  }
   document.body.style.overflow = 'hidden';
+  projectDialog.classList.remove('dialog-animating-out');
+  if (motionEnabled()) {
+    projectDialog.classList.remove('dialog-animating-in');
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => projectDialog.classList.add('dialog-animating-in'));
+    });
+  } else {
+    projectDialog.classList.add('dialog-animating-in');
+  }
 }
 
 grid.addEventListener('click', (event) => {
@@ -498,9 +513,39 @@ grid.addEventListener('click', (event) => {
   if (button) openProject(button.dataset.project);
 });
 
-function closeDialog() {
+let dialogCloseTimer = 0;
+
+function finishDialogClose() {
+  window.clearTimeout(dialogCloseTimer);
+  dialogCloseTimer = 0;
+  if (!projectDialog.open) {
+    projectDialog.classList.remove('dialog-animating-in', 'dialog-animating-out');
+    return;
+  }
   projectDialog.close();
   document.body.style.overflow = '';
+  projectDialog.classList.remove('dialog-animating-in', 'dialog-animating-out');
+}
+
+function closeDialog() {
+  if (!projectDialog.open) return;
+  if (!motionEnabled()) {
+    finishDialogClose();
+    return;
+  }
+  if (!projectDialog.classList.contains('dialog-animating-in')) {
+    finishDialogClose();
+    return;
+  }
+  projectDialog.classList.remove('dialog-animating-in');
+  projectDialog.classList.add('dialog-animating-out');
+  const onTransitionEnd = (event) => {
+    if (event.target !== projectDialog) return;
+    projectDialog.removeEventListener('transitionend', onTransitionEnd);
+    finishDialogClose();
+  };
+  projectDialog.addEventListener('transitionend', onTransitionEnd);
+  dialogCloseTimer = window.setTimeout(finishDialogClose, 320);
 }
 
 dialogClose.addEventListener('click', closeDialog);
@@ -509,6 +554,13 @@ projectDialog.addEventListener('click', (event) => {
 });
 projectDialog.addEventListener('close', () => {
   document.body.style.overflow = '';
+  projectDialog.classList.remove('dialog-animating-in', 'dialog-animating-out');
+});
+
+projectDialog.addEventListener('cancel', (event) => {
+  if (!motionEnabled()) return;
+  event.preventDefault();
+  closeDialog();
 });
 
 const revealItems = [...document.querySelectorAll('.reveal')];
