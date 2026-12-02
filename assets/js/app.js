@@ -339,6 +339,10 @@ function setTheme(theme, persist = true) {
   if (meta) meta.setAttribute('content', theme === 'light' ? '#f7f7fb' : '#0b1020');
   if (themeButton) {
     themeButton.setAttribute('aria-label', theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
+    themeButton.classList.remove('icon-rotate');
+    void themeButton.offsetWidth;
+    themeButton.classList.add('icon-rotate');
+    window.setTimeout(() => themeButton.classList.remove('icon-rotate'), 480);
   }
 }
 
@@ -416,7 +420,7 @@ function projectCard(project, index) {
   return `
     <article class="project-card project-card-enter" style="--card-accent:${project.accent};--card-i:${index}">
       <div class="project-art">
-        <span class="project-status">${project.status}</span>
+        <span class="project-status${project.status === 'Live' ? ' is-live' : ''}">${project.status}</span>
         <span class="project-monogram" aria-hidden="true">${project.monogram}</span>
       </div>
       <div class="project-content">
@@ -449,6 +453,11 @@ function renderProjects() {
     ? visible.map((project, index) => projectCard(project, index)).join('')
     : '<div class="empty-projects empty-projects-enter">No project matches that search. Try another term or filter.</div>';
   resultCount.textContent = `${matched.length} project${matched.length === 1 ? '' : 's'} found`;
+  if (resultCount) {
+    resultCount.classList.remove('count-pulse');
+    void resultCount.offsetWidth;
+    resultCount.classList.add('count-pulse');
+  }
   showAllButton.hidden = queryActive || matched.length <= 6;
   showAllButton.textContent = expanded ? 'Show fewer projects' : `Show all ${matched.length} projects`;
 }
@@ -562,6 +571,39 @@ projectDialog.addEventListener('cancel', (event) => {
   event.preventDefault();
   closeDialog();
 });
+
+const heroStats = document.querySelector('.hero-stats');
+if (heroStats && 'IntersectionObserver' in window) {
+  const statsObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      statsObserver.disconnect();
+      if (!motionEnabled()) return;
+      heroStats.querySelectorAll('strong').forEach((element, index) => {
+        const original = element.textContent.trim();
+        const match = original.match(/^(\d+)(.*)$/);
+        if (!match) return;
+        const target = Number(match[1]);
+        const suffix = match[2];
+        const duration = 860;
+        const delay = index * 90;
+        const startAt = performance.now() + delay;
+        const step = (now) => {
+          if (now < startAt) {
+            requestAnimationFrame(step);
+            return;
+          }
+          const progress = Math.min(1, (now - startAt) / duration);
+          const eased = 1 - (1 - progress) ** 3;
+          element.textContent = `${Math.round(target * eased)}${suffix}`;
+          if (progress < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      });
+    });
+  }, { threshold: 0.35 });
+  statsObserver.observe(heroStats);
+}
 
 const revealItems = [...document.querySelectorAll('.reveal')];
 if ('IntersectionObserver' in window) {
